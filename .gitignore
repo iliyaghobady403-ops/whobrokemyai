@@ -1,0 +1,22 @@
+# Binaries
+/whobrokemyai
+/whobrokemyai.exe
+/dist/
+*.test
+*.out
+coverage.out
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+*.swp
+
+# Local reports / baselines (never commit personal config)
+whobrokemyai-report.html
+whobrokemyai-baseline.json
+*.whobrokemyai.bak
+
+# Node (npx wrapper)
+node_modules/
+npm-debug.log*

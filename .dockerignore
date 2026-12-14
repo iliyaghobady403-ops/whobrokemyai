@@ -1,0 +1,11 @@
+.git
+.github
+dist
+testdata
+docs
+assets
+node_modules
+*.md
+!README.md
+!LICENSE
+!NOTICE

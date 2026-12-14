@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="480" viewBox="0 0 920 480" role="img" aria-label="WhoBrokeMyAI diagnose output">
+  <rect width="920" height="480" rx="10" fill="#f7f3ee"/>
+  <rect x="1" y="1" width="918" height="478" rx="10" fill="none" stroke="#e7e0d6"/>
+  <rect x="1" y="1" width="918" height="28" rx="10" fill="#efe8de"/>
+  <circle cx="22" cy="15" r="5" fill="#b42318"/>
+  <circle cx="40" cy="15" r="5" fill="#a16207"/>
+  <circle cx="58" cy="15" r="5" fill="#166534"/>
+  <text x="80" y="19" font-family="IBM Plex Sans,system-ui,sans-serif" font-size="11" fill="#78716c">whobrokemyai diagnose</text>
+<text x="24" y="36" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="600" fill="#1c1917">WhoBrokeMyAI  v1.0.0  ·  Your AI got dumber. Find out why.</text>
+<text x="24" y="51" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="400" fill="#44403c">created by @qyyur (https://t.me/qyyur)</text>
+<text x="24" y="66" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="400" fill="#44403c">────────────────────────────────────────────────────────────────────────</text>
+<text x="24" y="81" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="400" fill="#44403c">target   Claude Code</text>
+<text x="24" y="96" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="400" fill="#44403c">scanned  2026-12-14T11:09:57+03:30</text>
+<text x="24" y="111" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="400" fill="#44403c">dirs     testdata/fixture/home/.claude, testdata/fixture/project/.claude</text>
+<text x="24" y="126" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="400" fill="#44403c">────────────────────────────────────────────────────────────────────────</text>
+<text x="24" y="141" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="400" fill="#44403c"> </text>
+<text x="24" y="156" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="600" fill="#44403c">Summary</text>
+<text x="24" y="171" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="400" fill="#44403c">  Installed skills                 5</text>
+<text x="24" y="186" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="400" fill="#44403c">  Conflicting / duplicate skills   2</text>
+<text x="24" y="201" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="400" fill="#44403c">  Conflicting instructions         1</text>
+<text x="24" y="216" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="400" fill="#44403c">  Unnecessary context              504 tokens</text>
+<text x="24" y="231" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="400" fill="#44403c">  Always-loaded context            644 tokens</text>
+<text x="24" y="246" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="400" fill="#44403c">  Directives parsed                6</text>
+<text x="24" y="261" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="400" fill="#44403c">  High-severity findings           3</text>
+<text x="24" y="276" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="400" fill="#44403c">  Warnings                         1</text>
+<text x="24" y="291" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="400" fill="#44403c"> </text>
+<text x="24" y="306" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="400" fill="#44403c">3 likely culprit(s) found. Run 'whobrokemyai bisect' to isolate the minimal bad combo.</text>
+<text x="24" y="321" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="400" fill="#44403c"> </text>
+<text x="24" y="336" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="600" fill="#44403c">Findings</text>
+<text x="24" y="351" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="400" fill="#44403c"> </text>
+<text x="24" y="366" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="400" fill="#b42318">  [HIGH] Duplicate skill name "design-ui" in 2 places</text>
+<text x="24" y="381" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="400" fill="#44403c">      Same skill name defined more than once. Only one wins by</text>
+<text x="24" y="396" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="400" fill="#44403c">      precedence; the others are dead weight or, worse, shadow the one</text>
+<text x="24" y="411" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="400" fill="#44403c">      you meant to use.</text>
+<text x="24" y="426" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="400" fill="#44403c">        · design-ui  (plugin:acme)  testdata/fixture/home/.claude/plugins/acme/skills/design-ui/SKILL.md</text>
+<text x="24" y="441" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="400" fill="#44403c">        · design-ui  (user)  testdata/fixture/home/.claude/skills/design-ui/SKILL.md</text>
+</svg>

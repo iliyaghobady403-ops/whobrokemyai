@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WhoBrokeMyAI — Your AI got dumber. Find out why.</title>
+<meta name="description" content="Local diagnostic CLI that finds why a coding agent got worse: skill conflicts, contradictory instructions, context bloat, config drift — then bisects the minimal bad combo. Created by @qyyur.">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1c1917; --ink-2:#44403c; --muted:#78716c;
+  --paper:#f7f3ee; --panel:#fffdf9; --line:#e7e0d6;
+  --high:#b42318; --warn:#a16207; --ok:#166534;
+  --accent:#9a3412; --accent-2:#7c2d12;
+  --max:1080px; --radius:6px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);
+  font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:16px;line-height:1.55}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+nav{display:flex;align-items:center;justify-content:space-between;padding:20px 0;border-bottom:1px solid var(--line)}
+nav .brand{display:flex;align-items:center;gap:10px;font-weight:600;color:var(--ink);text-decoration:none}
+nav .brand img{width:28px;height:28px}
+nav .links{display:flex;gap:18px;font-size:14px}
+nav .links a{color:var(--ink-2)}
+.hero{display:grid;grid-template-columns:1.05fr 1fr;gap:48px;padding:56px 0 40px;align-items:start}
+.hero h1{font-family:"Source Serif 4",Georgia,serif;font-size:44px;line-height:1.1;
+  letter-spacing:-0.02em;font-weight:700;margin:0 0 16px}
+.hero .lede{font-size:18px;color:var(--ink-2);margin:0 0 24px;max-width:36ch}
+.hero .actions{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 20px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:var(--radius);
+  font-size:14px;font-weight:600;border:1px solid transparent;text-decoration:none}
+.btn-primary{background:var(--accent);color:#fffdf9;border-color:var(--accent)}
+.btn-primary:hover{background:var(--accent-2);text-decoration:none}
+.btn-ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn-ghost:hover{background:var(--panel);text-decoration:none}
+.meta{font-size:13px;color:var(--muted)}
+.meta code{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:var(--panel);
+  border:1px solid var(--line);padding:2px 6px;border-radius:4px;color:var(--ink-2)}
+.shot{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;
+  box-shadow:0 1px 0 rgba(28,25,23,0.04), 0 12px 32px rgba(28,25,23,0.06)}
+.shot img{display:block;width:100%;height:auto}
+section{padding:40px 0;border-top:1px solid var(--line)}
+section h2{font-family:"Source Serif 4",Georgia,serif;font-size:26px;margin:0 0 8px;letter-spacing:-0.01em}
+section .sub{color:var(--muted);margin:0 0 24px;font-size:14px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px}
+.card h3{margin:0 0 6px;font-size:15px;font-weight:600}
+.card p{margin:0;font-size:14px;color:var(--ink-2)}
+.card .tag{display:inline-block;font-size:11px;font-weight:600;letter-spacing:0.03em;
+  color:var(--ok);border:1px solid currentColor;border-radius:999px;padding:1px 8px;margin-bottom:8px}
+.card .tag.paid{color:var(--warn)}
+table.cmp{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);
+  border-radius:var(--radius);overflow:hidden;font-size:14px}
+table.cmp th,table.cmp td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+table.cmp th{font-weight:600;color:var(--ink-2);background:#f3ede5;font-size:13px}
+table.cmp tr:last-child td{border-bottom:0}
+table.cmp td.gap{color:var(--ink-2)}
+table.cmp td.beat{color:var(--accent);font-weight:500}
+pre.install{background:#1c1917;color:#f7f3ee;padding:18px 20px;border-radius:var(--radius);
+  overflow:auto;font-size:13px;line-height:1.6;margin:0}
+pre.install span.cm{color:#a8a29e}
+footer{padding:28px 0 48px;border-top:1px solid var(--line);display:flex;
+  justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+footer a{color:var(--accent)}
+@media (max-width:860px){
+  .hero{grid-template-columns:1fr;gap:28px;padding-top:36px}
+  .hero h1{font-size:34px}
+  .grid-2{grid-template-columns:1fr}
+  nav .links{gap:12px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="brand" href="./">
+      <img src="assets/logo.svg" alt="">
+      WhoBrokeMyAI
+    </a>
+    <div class="links">
+      <a href="https://github.com/iliyaghobady403-ops/whobrokemyai">GitHub</a>
+      <a href="demo/report.html">Sample report</a>
+      <a href="https://github.com/iliyaghobady403-ops/whobrokemyai/blob/main/RESEARCH.md">Research</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div>
+      <h1>Your AI got dumber.<br>Find out why.</h1>
+      <p class="lede">
+        A local diagnostic for Claude Code. It finds skill conflicts, contradictory
+        instructions, context bloat and config drift — then bisects the install like
+        <code>git bisect</code> until the smallest bad combination is left.
+      </p>
+      <div class="actions">
+        <a class="btn btn-primary" href="https://github.com/iliyaghobady403-ops/whobrokemyai#install">Install</a>
+        <a class="btn btn-ghost" href="demo/report.html">Read a sample report</a>
+      </div>
+      <p class="meta">Free by default · no API key · created by <a href="https://t.me/qyyur">@qyyur</a></p>
+    </div>
+    <figure class="shot">
+      <img src="assets/demo-diagnose.svg" alt="Terminal output of whobrokemyai diagnose showing high-severity skill conflicts">
+    </figure>
+  </header>
+
+  <section>
+    <h2>What you get for free</h2>
+    <p class="sub">The default path never calls a model. Live re-tests are opt-in because they cost tokens.</p>
+    <div class="grid-2">
+      <div class="card">
+        <span class="tag">FREE</span>
+        <h3>diagnose</h3>
+        <p>Scan skills, plugins, CLAUDE.md and settings. Catch duplicates, trigger overlap, instruction conflicts, bloat and baseline drift.</p>
+      </div>
+      <div class="card">
+        <span class="tag">FREE</span>
+        <h3>bisect (plan)</h3>
+        <p>Print the probe sequence that would isolate the minimal bad combo. Touches nothing on disk.</p>
+      </div>
+      <div class="card">
+        <span class="tag">FREE</span>
+        <h3>baseline save</h3>
+        <p>Lock a known-good snapshot. Later diagnoses tell you exactly what changed since then.</p>
+      </div>
+      <div class="card">
+        <span class="tag paid">OPT-IN</span>
+        <h3>bisect --live</h3>
+        <p>Toggle skills, run your repro script, and keep cutting until only the culprit remains. Costs whatever tokens your script spends.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Why not the other tools?</h2>
+    <p class="sub">Full write-up in <a href="https://github.com/iliyaghobady403-ops/whobrokemyai/blob/main/RESEARCH.md">RESEARCH.md</a>. Short version:</p>
+    <table class="cmp">
+      <thead>
+        <tr><th>Tool</th><th>What it does</th><th>Gap we close</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>drskill / skill-doctor / claude-trim</td>
+          <td class="gap">Inventory, hygiene, token budget</td>
+          <td class="beat">No fail-seeded bisection across the whole install</td>
+        </tr>
+        <tr>
+          <td>NVIDIA SkillEvaluator</td>
+          <td class="gap">Lab eval for skill authors + CI gates</td>
+          <td class="beat">Not built for “my daily agent got worse today”</td>
+        </tr>
+        <tr>
+          <td>RepoBench</td>
+          <td class="gap">Score an agent on your repo</td>
+          <td class="beat">Measures how well — not which skill broke it</td>
+        </tr>
+        <tr>
+          <td>context-mode</td>
+          <td class="gap">Keeps tool output out of context</td>
+          <td class="beat">Prevention, not root-cause. Complementary</td>
+        </tr>
+        <tr>
+          <td><strong>WhoBrokeMyAI</strong></td>
+          <td class="gap">Fail → search all skills/plugins/instructions/config → minimal combo → re-test</td>
+          <td class="beat">The loop nobody else finishes</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Install</h2>
+    <p class="sub">Go 1.22+, or grab a release binary, or Docker.</p>
+    <pre class="install"><span class="cm"># Go</span>
+go install github.com/iliyaghobady403-ops/whobrokemyai/cmd/whobrokemyai@latest
+
+<span class="cm"># Run</span>
+whobrokemyai diagnose
+whobrokemyai baseline save
+whobrokemyai bisect
+
+<span class="cm"># npx wrapper (needs the binary or a Go toolchain)</span>
+npx whobrokemyai diagnose</pre>
+  </section>
+
+  <footer>
+    <span>Created by <a href="https://t.me/qyyur">@qyyur</a> · MIT</span>
+    <span><a href="https://github.com/iliyaghobady403-ops/whobrokemyai">github.com/iliyaghobady403-ops/whobrokemyai</a></span>
+  </footer>
+</div>
+</body>
+</html>

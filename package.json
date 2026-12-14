@@ -1,0 +1,31 @@
+{
+  "name": "whobrokemyai",
+  "version": "1.0.0",
+  "description": "Your AI got dumber. Find out why. Diagnose Claude Code skill/plugin conflicts and bisect the minimal bad combo. Created by @qyyur.",
+  "bin": {
+    "whobrokemyai": "bin/whobrokemyai.js"
+  },
+  "files": [
+    "bin/",
+    "NOTICE",
+    "LICENSE",
+    "README.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/iliyaghobady403-ops/whobrokemyai.git"
+  },
+  "author": "@qyyur (https://t.me/qyyur)",
+  "license": "MIT",
+  "keywords": [
+    "claude-code",
+    "skills",
+    "diagnostics",
+    "bisect",
+    "ai-agent",
+    "whobrokemyai"
+  ],
+  "engines": {
+    "node": ">=18"
+  }
+}

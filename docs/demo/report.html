@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WhoBrokeMyAI report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1c1917; --ink-2:#44403c; --muted:#78716c;
+  --paper:#f7f3ee; --panel:#fffdf9; --line:#e7e0d6;
+  --high:#b42318; --warn:#a16207; --info:#57534e; --ok:#166534;
+  --accent:#9a3412;
+  --radius:6px;
+  --pad:24px;
+  --max:880px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);
+  font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:16px;line-height:1.55}
+body{padding:32px 24px 64px}
+.wrap{max-width:var(--max);margin:0 auto}
+header.top{border-bottom:1px solid var(--line);padding-bottom:24px;margin-bottom:32px}
+header.top .mark{font-family:"Source Serif 4",Georgia,serif;font-size:28px;font-weight:600;
+  letter-spacing:-0.02em;line-height:1.15;margin:0 0 8px}
+header.top .slogan{color:var(--ink-2);margin:0 0 16px;font-size:15px}
+header.top .meta{display:grid;grid-template-columns:120px 1fr;gap:4px 16px;
+  font-size:13px;color:var(--muted)}
+header.top .meta b{color:var(--ink-2);font-weight:500}
+h2{font-size:13px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase;
+  color:var(--muted);margin:32px 0 12px}
+table.metrics{width:100%;border-collapse:collapse;background:var(--panel);
+  border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+table.metrics th,table.metrics td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--line);
+  font-size:14px}
+table.metrics tr:last-child th,table.metrics tr:last-child td{border-bottom:0}
+table.metrics th{font-weight:500;color:var(--ink-2);width:60%}
+table.metrics td{font-variant-numeric:tabular-nums;font-weight:600}
+.sev-high{color:var(--high)} .sev-warn{color:var(--warn)}
+.sev-info{color:var(--info)} .sev-ok{color:var(--ok)}
+.headline{margin:20px 0 0;padding:14px 16px;background:var(--panel);
+  border-left:3px solid var(--accent);font-size:15px}
+.counts{display:flex;gap:16px;margin:16px 0 0;font-size:13px;color:var(--muted)}
+.counts strong{color:var(--ink);font-weight:600}
+.finding{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  padding:16px 18px;margin:12px 0}
+.finding header{display:flex;align-items:baseline;gap:10px;margin:0 0 8px}
+.finding h3{margin:0;font-size:15px;font-weight:600;line-height:1.35}
+.badge{font-size:11px;font-weight:600;letter-spacing:0.04em;padding:2px 7px;
+  border-radius:999px;border:1px solid currentColor}
+.finding.sev-high .badge{color:var(--high)}
+.finding.sev-warn .badge{color:var(--warn)}
+.finding.sev-info .badge{color:var(--info)}
+.finding .detail{margin:0 0 8px;color:var(--ink-2);font-size:14px}
+.finding .items{margin:0 0 8px;padding:0 0 0 18px;font-size:13px}
+.finding .items code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;
+  color:var(--ink-2);word-break:break-all}
+.finding .fix{margin:8px 0 0;font-size:13px;color:var(--ink)}
+.finding .fix span{font-weight:600;color:var(--accent);margin-right:6px}
+footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);
+  font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer a{color:var(--accent);text-decoration:none}
+footer a:hover{text-decoration:underline}
+@media (max-width:560px){
+  body{padding:20px 16px 48px}
+  header.top .mark{font-size:24px}
+  header.top .meta{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <p class="mark">WhoBrokeMyAI</p>
+    <p class="slogan">Your AI got dumber. Find out why.</p>
+    <div class="meta">
+      <b>Version</b><span>1.0.0</span>
+      <b>Target</b><span>Claude Code</span>
+      <b>Scanned</b><span>2026-12-14T11:09:57+03:30</span>
+      <b>Config</b><span>testdata/fixture/home/.claude, testdata/fixture/project/.claude</span>
+    </div>
+  </header>
+
+  <h2>Summary</h2>
+  <table class="metrics"><tr><th scope="row">Installed skills</th><td class="sev-info">5</td></tr>
+<tr><th scope="row">Conflicting / duplicate skills</th><td class="sev-warn">2</td></tr>
+<tr><th scope="row">Conflicting instructions</th><td class="sev-warn">1</td></tr>
+<tr><th scope="row">Unnecessary context</th><td class="sev-ok">504 tokens</td></tr>
+<tr><th scope="row">Always-loaded context</th><td class="sev-ok">644 tokens</td></tr>
+<tr><th scope="row">Directives parsed</th><td class="sev-info">6</td></tr>
+<tr><th scope="row">High-severity findings</th><td class="sev-high">3</td></tr>
+<tr><th scope="row">Warnings</th><td class="sev-warn">1</td></tr>
+</table>
+  <p class="headline">3 likely culprit(s) found. Run &#39;whobrokemyai bisect&#39; to isolate the minimal bad combo.</p>
+  <p class="counts">
+    <span><strong>3</strong> high</span>
+    <span><strong>1</strong> warn</span>
+    <span><strong>2</strong> info</span>
+  </p>
+
+  <h2>Findings</h2>
+  
+<article class="finding sev-high">
+  <header>
+    <span class="badge">HIGH</span>
+    <h3>Duplicate skill name &#34;design-ui&#34; in 2 places</h3>
+  </header>
+  <p class="detail">Same skill name defined more than once. Only one wins by precedence; the others are dead weight or, worse, shadow the one you meant to use.</p>
+  <ul class="items"><li><code>design-ui  (plugin:acme)  testdata/fixture/home/.claude/plugins/acme/skills/design-ui/SKILL.md</code></li><li><code>design-ui  (user)  testdata/fixture/home/.claude/skills/design-ui/SKILL.md</code></li></ul>
+  <p class="fix"><span>Fix</span> Keep one definition. Remove or rename the shadowed copies, then re-run diagnose.</p>
+</article>
+
+<article class="finding sev-high">
+  <header>
+    <span class="badge">HIGH</span>
+    <h3>Skills &#34;design-ui&#34; and &#34;frontend-design&#34; overlap (92% shared triggers)</h3>
+  </header>
+  <p class="detail">These skills compete for the same situations. The agent can pick one and silently skip the other&#39;s steps.</p>
+  <ul class="items"><li><code>testdata/fixture/home/.claude/skills/design-ui/SKILL.md</code></li><li><code>testdata/fixture/home/.claude/skills/frontend-design/SKILL.md</code></li></ul>
+  <p class="fix"><span>Fix</span> Narrow one skill&#39;s description so their triggers stop colliding, merge them, or disable the weaker one.</p>
+</article>
+
+<article class="finding sev-high">
+  <header>
+    <span class="badge">HIGH</span>
+    <h3>Conflicting instructions about &#34;use typescript for&#34;</h3>
+  </header>
+  <p class="detail">One place tells the agent to do something; another tells it not to. The model resolves the contradiction unpredictably.</p>
+  <ul class="items"><li><code>+ CLAUDE.md:2  Always use TypeScript for new modules.</code></li><li><code>- CLAUDE.md:3  Never use TypeScript for scripts.</code></li></ul>
+  <p class="fix"><span>Fix</span> Pick one side. Delete or rewrite the opposing directive so every source agrees.</p>
+</article>
+
+<article class="finding sev-warn">
+  <header>
+    <span class="badge">WARN</span>
+    <h3>Skill &#34;deploy&#34; has a 2015-char description</h3>
+  </header>
+  <p class="detail">Skill descriptions are always loaded into the model&#39;s context, even when the skill is never invoked. Long descriptions burn tokens on every turn.</p>
+  <ul class="items"><li><code>testdata/fixture/home/.claude/skills/deploy/SKILL.md</code></li></ul>
+  <p class="fix"><span>Fix</span> Trim the description to a one-sentence trigger. Move detail into the skill body, which loads only when used.</p>
+</article>
+
+<article class="finding sev-info">
+  <header>
+    <span class="badge">INFO</span>
+    <h3>No baseline saved yet</h3>
+  </header>
+  <p class="detail">A baseline lets WhoBrokeMyAI detect what changed since the last time things worked. Save one after a clean run.</p>
+  
+  <p class="fix"><span>Fix</span> Run: whobrokemyai baseline save</p>
+</article>
+
+<article class="finding sev-info">
+  <header>
+    <span class="badge">INFO</span>
+    <h3>7 file(s) changed since 2026-12-07</h3>
+  </header>
+  <p class="detail">Recent edits are the first place to look when behavior shifted &#39;this week&#39;.</p>
+  <ul class="items"><li><code>deploy  modified 2026-12-14 11:07</code></li><li><code>design-ui  modified 2026-12-14 11:07</code></li><li><code>design-ui  modified 2026-12-14 11:07</code></li><li><code>frontend-design  modified 2026-12-14 11:07</code></li><li><code>shipping  modified 2026-12-14 11:07</code></li><li><code>CLAUDE.md  modified 2026-12-14 11:07</code></li><li><code>CLAUDE.md  modified 2026-12-14 11:07</code></li></ul>
+  <p class="fix"><span>Fix</span> If the regression lines up with one of these timestamps, start the bisect there.</p>
+</article>
+
+
+  <footer>
+    <span>Created by <a href="https://t.me/qyyur">@qyyur</a></span>
+    <span><a href="https://github.com/iliyaghobady403-ops/whobrokemyai">github.com/iliyaghobady403-ops/whobrokemyai</a></span>
+  </footer>
+</main>
+</body>
+</html>

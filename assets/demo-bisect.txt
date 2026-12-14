@@ -1,0 +1,19 @@
+Bisect plan (dry-run — no model calls)
+────────────────────────────────────────────────────────
+   1. enable={deploy, design-ui, frontend-design}
+      → Confirm the full set still fails the check (bad baseline).
+   2. enable={∅}
+      disable={deploy, design-ui, frontend-design}
+      → Confirm with nothing enabled the check passes (good baseline). If not, the cause is outside skills.
+   3. enable={deploy}
+      disable={design-ui, frontend-design}
+      → If left fails → culprit in left. If left passes → try right next.
+   4. enable={design-ui, frontend-design}
+      disable={deploy}
+      → If right fails → culprit in right. If both pass → interaction across the split.
+
+  note: Dry-run only. No skills were toggled and no model was called.
+
+  note: Re-run with --live to execute the plan (costs tokens; opt-in).
+
+suspects (3): deploy, design-ui, frontend-design

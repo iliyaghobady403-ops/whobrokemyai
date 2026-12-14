@@ -1,0 +1,77 @@
+WhoBrokeMyAI  v1.0.0  ·  Your AI got dumber. Find out why.
+created by @qyyur (https://t.me/qyyur)
+────────────────────────────────────────────────────────────────────────
+target   Claude Code
+scanned  2026-12-14T11:09:57+03:30
+dirs     testdata/fixture/home/.claude, testdata/fixture/project/.claude
+────────────────────────────────────────────────────────────────────────
+
+Summary
+  Installed skills                 5
+  Conflicting / duplicate skills   2
+  Conflicting instructions         1
+  Unnecessary context              504 tokens
+  Always-loaded context            644 tokens
+  Directives parsed                6
+  High-severity findings           3
+  Warnings                         1
+
+3 likely culprit(s) found. Run 'whobrokemyai bisect' to isolate the minimal bad combo.
+
+Findings
+
+  [HIGH] Duplicate skill name "design-ui" in 2 places
+      Same skill name defined more than once. Only one wins by
+      precedence; the others are dead weight or, worse, shadow the one
+      you meant to use.
+        · design-ui  (plugin:acme)  testdata/fixture/home/.claude/plugins/acme/skills/design-ui/SKILL.md
+        · design-ui  (user)  testdata/fixture/home/.claude/skills/design-ui/SKILL.md
+      Fix  Keep one definition. Remove or rename the shadowed copies,
+           then re-run diagnose.
+
+  [HIGH] Skills "design-ui" and "frontend-design" overlap (92% shared triggers)
+      These skills compete for the same situations. The agent can pick
+      one and silently skip the other's steps.
+        · testdata/fixture/home/.claude/skills/design-ui/SKILL.md
+        · testdata/fixture/home/.claude/skills/frontend-design/SKILL.md
+      Fix  Narrow one skill's description so their triggers stop
+           colliding, merge them, or disable the weaker one.
+
+  [HIGH] Conflicting instructions about "use typescript for"
+      One place tells the agent to do something; another tells it not
+      to. The model resolves the contradiction unpredictably.
+        · + CLAUDE.md:2  Always use TypeScript for new modules.
+        · - CLAUDE.md:3  Never use TypeScript for scripts.
+      Fix  Pick one side. Delete or rewrite the opposing directive so
+           every source agrees.
+
+  [WARN] Skill "deploy" has a 2015-char description
+      Skill descriptions are always loaded into the model's context,
+      even when the skill is never invoked. Long descriptions burn
+      tokens on every turn.
+        · testdata/fixture/home/.claude/skills/deploy/SKILL.md
+      Fix  Trim the description to a one-sentence trigger. Move detail
+           into the skill body, which loads only when used.
+
+  [INFO] No baseline saved yet
+      A baseline lets WhoBrokeMyAI detect what changed since the last
+      time things worked. Save one after a clean run.
+      Fix  Run: whobrokemyai baseline save
+
+  [INFO] 7 file(s) changed since 2026-12-07
+      Recent edits are the first place to look when behavior shifted
+      'this week'.
+        · deploy  modified 2026-12-14 11:07
+        · design-ui  modified 2026-12-14 11:07
+        · design-ui  modified 2026-12-14 11:07
+        · frontend-design  modified 2026-12-14 11:07
+        · shipping  modified 2026-12-14 11:07
+        · CLAUDE.md  modified 2026-12-14 11:07
+        · CLAUDE.md  modified 2026-12-14 11:07
+      Fix  If the regression lines up with one of these timestamps, start
+           the bisect there.
+
+────────────────────────────────────────────────────────────────────────
+next: whobrokemyai bisect          # plan a skill bisection (free)
+      whobrokemyai baseline save   # lock a known-good snapshot
+      whobrokemyai report --html -o report.html
