@@ -60,6 +60,8 @@ table.cmp{width:100%;border-collapse:collapse;background:var(--panel);border:1px
 table.cmp th,table.cmp td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
 table.cmp th{font-weight:600;color:var(--ink-2);background:#f3ede5;font-size:13px}
 table.cmp tr:last-child td{border-bottom:0}
+.cmp-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media (max-width:640px){table.cmp{min-width:520px}}
 table.cmp td.gap{color:var(--ink-2)}
 table.cmp td.beat{color:var(--accent);font-weight:500}
 pre.install{background:#1c1917;color:#f7f3ee;padding:18px 20px;border-radius:var(--radius);
@@ -139,7 +141,7 @@ footer a{color:var(--accent)}
   <section>
     <h2>Why not the other tools?</h2>
     <p class="sub">Full write-up in <a href="https://github.com/iliyaghobady403-ops/whobrokemyai/blob/main/RESEARCH.md">RESEARCH.md</a>. Short version:</p>
-    <table class="cmp">
+    <div class="cmp-scroll"><table class="cmp">
       <thead>
         <tr><th>Tool</th><th>What it does</th><th>Gap we close</th></tr>
       </thead>
@@ -170,7 +172,7 @@ footer a{color:var(--accent)}
           <td class="beat">The loop nobody else finishes</td>
         </tr>
       </tbody>
-    </table>
+    </table></div>
   </section>
 
   <section>
