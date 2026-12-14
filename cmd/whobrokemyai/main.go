@@ -65,6 +65,10 @@ Flags common to diagnose:
   --html -o FILE      Also write a single-file HTML report
   --no-color          Disable ANSI colors
   --baseline <file>   Baseline path (default: ~/.config/whobrokemyai/baseline.json)
+  --agent <name>      claude, codex or auto (default: auto)
+
+Codex CLI: scans ~/.codex/skills (incl. .system), plugin-cache skills,
+~/.agents/skills, project .codex/skills and .agents/skills, plus AGENTS.md.
 
 Bisect flags:
   --live              Actually toggle skills and run --check (costs tokens)
@@ -82,6 +86,50 @@ Docs: %s
 `, version.Slogan, version.Creator, version.CreatorURL, version.Repo)
 }
 
+
+// discoverFor picks the agent layout. "auto" uses Claude Code when ~/.claude
+// exists and falls back to Codex CLI when only ~/.codex exists.
+func discoverFor(agent, home, project string) (*claude.Install, error) {
+	agent = strings.ToLower(strings.TrimSpace(agent))
+	if agent == "" || agent == "auto" {
+		h := home
+		if h == "" {
+			h, _ = os.UserHomeDir()
+		}
+		agent = "claude"
+		if _, err := os.Stat(filepath.Join(h, ".claude")); err != nil {
+			if st, err2 := os.Stat(filepath.Join(h, ".codex")); err2 == nil && st.IsDir() {
+				agent = "codex"
+			}
+		}
+	}
+	switch agent {
+	case "claude", "claude-code":
+		return claude.Discover(claude.Options{Home: home, Project: project})
+	case "codex", "codex-cli":
+		return claude.DiscoverCodex(claude.Options{Home: home, Project: project})
+	}
+	return nil, fmt.Errorf("unknown --agent %q (use claude, codex or auto)", agent)
+}
+
+func targetName(in *claude.Install) string {
+	if in.Agent != "" {
+		return in.Agent
+	}
+	return "Claude Code"
+}
+
+func baselinePathFor(flagPath, agent string, in *claude.Install) string {
+	if flagPath != "" {
+		return flagPath
+	}
+	p := analyze.DefaultBaselinePath()
+	if in.Agent == "Codex CLI" {
+		return filepath.Join(filepath.Dir(p), "baseline-codex.json")
+	}
+	return p
+}
+
 func cmdDiagnose(args []string) int {
 	fs := flag.NewFlagSet("diagnose", flag.ExitOnError)
 	project := fs.String("project", "", "project root")
@@ -90,15 +138,16 @@ func cmdDiagnose(args []string) int {
 	htmlOut := fs.String("o", "", "write HTML report to this path")
 	wantHTML := fs.Bool("html", false, "write HTML (requires -o)")
 	noColor := fs.Bool("no-color", false, "disable color")
-	basePath := fs.String("baseline", analyze.DefaultBaselinePath(), "baseline file")
+	basePath := fs.String("baseline", "", "baseline file")
+	agent := fs.String("agent", "auto", "claude, codex or auto")
 	_ = fs.Parse(args)
 
-	in, err := claude.Discover(claude.Options{Home: *home, Project: *project})
+	in, err := discoverFor(*agent, *home, *project)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "discover: %v\n", err)
 		return 1
 	}
-	base, err := analyze.LoadBaseline(*basePath)
+	base, err := analyze.LoadBaseline(baselinePathFor(*basePath, *agent, in))
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "baseline: %v\n", err)
 		return 1
@@ -106,6 +155,12 @@ func cmdDiagnose(args []string) int {
 	cfg := analyze.Default()
 	cfg.Baseline = base
 	d := analyze.Run(in, cfg)
+	if len(in.Dirs) == 0 {
+		d.Findings = append([]diag.Finding{{ID: "no-install", Title: "No " + d.TargetAgent + " configuration found", Severity: diag.SevWarn,
+			Detail: "Nothing was scanned, so clean here does not mean your setup is healthy. Looked for the agent's config directories under your home and project.",
+			Fix:    "Point at the right place with --home / --project, or choose the agent with --agent claude or --agent codex."}}, d.Findings...)
+		d.Headline = "No " + d.TargetAgent + " configuration found. Nothing was scanned."
+	}
 
 	if *asJSON {
 		enc := json.NewEncoder(os.Stdout)
@@ -146,9 +201,11 @@ func cmdBisect(args []string) int {
 	live := fs.Bool("live", false, "run live checks (costs tokens)")
 	check := fs.String("check", "", "check script for --live")
 	auto := fs.Bool("auto-disable", false, "rename disabled SKILL.md during live")
+	agent := fs.String("agent", "auto", "claude, codex or auto")
+	_ = fs.Bool("no-color", false, "accepted for consistency with diagnose (bisect output is plain)")
 	_ = fs.Parse(args)
 
-	in, err := claude.Discover(claude.Options{Home: *home, Project: *project})
+	in, err := discoverFor(*agent, *home, *project)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "discover: %v\n", err)
 		return 1
@@ -209,34 +266,42 @@ func cmdBaseline(args []string) int {
 		return 2
 	}
 	fs := flag.NewFlagSet("baseline", flag.ExitOnError)
-	path := fs.String("path", analyze.DefaultBaselinePath(), "baseline file")
+	path := fs.String("path", "", "baseline file")
 	project := fs.String("project", "", "project root")
 	home := fs.String("home", "", "override home")
+	agent := fs.String("agent", "auto", "claude, codex or auto")
+	_ = fs.Bool("no-color", false, "accepted for consistency")
 	sub := args[0]
 	_ = fs.Parse(args[1:])
 
 	switch sub {
 	case "save":
-		in, err := claude.Discover(claude.Options{Home: *home, Project: *project})
+		in, err := discoverFor(*agent, *home, *project)
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "discover: %v\n", err)
 			return 1
 		}
 		b := analyze.Snapshot(in, time.Now())
-		if err := b.Save(*path); err != nil {
+		if err := b.Save(baselinePathFor(*path, *agent, in)); err != nil {
 			fmt.Fprintf(os.Stderr, "save: %v\n", err)
 			return 1
 		}
-		fmt.Printf("saved baseline → %s  (%d skills)\n", *path, len(b.SkillNames))
+		fmt.Printf("saved baseline → %s  (%d skills, %s)\n", baselinePathFor(*path, *agent, in), len(b.SkillNames), targetName(in))
 		return 0
 	case "show":
-		b, err := analyze.LoadBaseline(*path)
+		in, err := discoverFor(*agent, *home, *project)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "discover: %v\n", err)
+			return 1
+		}
+		showPath := baselinePathFor(*path, *agent, in)
+		b, err := analyze.LoadBaseline(showPath)
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "load: %v\n", err)
 			return 1
 		}
 		if b == nil {
-			fmt.Println("no baseline at", *path)
+			fmt.Println("no baseline at", showPath)
 			return 0
 		}
 		enc := json.NewEncoder(os.Stdout)

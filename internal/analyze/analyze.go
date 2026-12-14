@@ -25,6 +25,13 @@ func Default() Config {
 	return Config{OverlapThreshold: 0.5, BloatDescChars: 500, BigMemoryChars: 6000, Now: time.Now()}
 }
 
+func targetAgent(in *claude.Install) string {
+	if in.Agent != "" {
+		return in.Agent
+	}
+	return "Claude Code"
+}
+
 // Run executes every detector and assembles the report.
 func Run(in *claude.Install, cfg Config) diag.Diagnosis {
 	if cfg.OverlapThreshold == 0 {
@@ -36,7 +43,7 @@ func Run(in *claude.Install, cfg Config) diag.Diagnosis {
 	d := diag.Diagnosis{
 		GeneratedAt: cfg.Now,
 		Tool:        "whobrokemyai",
-		TargetAgent: "Claude Code",
+		TargetAgent: targetAgent(in),
 		ConfigDirs:  in.Dirs,
 		Skills:      in.Skills,
 		Creator:     "@qyyur",

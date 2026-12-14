@@ -16,6 +16,7 @@ import (
 
 // Install is a discovered Claude Code configuration.
 type Install struct {
+	Agent      string   // "Claude Code" (default) or "Codex CLI"
 	UserDir    string   // e.g. ~/.claude
 	ProjectDir string   // e.g. <repo>/.claude
 	Dirs       []string // every config dir actually found

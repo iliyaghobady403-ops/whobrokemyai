@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Codex CLI support: --agent codex, or auto-detected when ~/.claude is absent.
+- When no agent configuration is found, diagnose now says so instead of
+  reporting "Config looks clean".
+- bisect --no-color no longer fails with "flag provided but not defined".
+- Codex baselines are kept in a separate baseline-codex.json.
+- README: removed the npx whobrokemyai install path (not published on npm) and
+  documented the release-binary download.
+
 ## 1.0.0 — 2026-12-14
 
 - First public release.

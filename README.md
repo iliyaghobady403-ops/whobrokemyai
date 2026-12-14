@@ -3,7 +3,7 @@
 > Your AI got dumber. Find out why.
 
 **WhoBrokeMyAI** is a local diagnostic CLI that finds why a coding agent
-(Claude Code first; Cursor / Codex next) got worse. It scans installed skills,
+(Claude Code or Codex CLI) got worse. It scans installed skills,
 plugins, CLAUDE.md directives and settings for conflicts and drift, then —
 optionally — bisects the install like `git bisect` until it isolates the
 smallest reproducible bad combination.
@@ -52,20 +52,23 @@ docker run --rm -v "$HOME/.claude:/home/diag/.claude:ro" \
   -v "$PWD:/work:ro" -w /work whobrokemyai diagnose
 ```
 
-### npx (wrapper)
+### Without Go: download the release binary
 
 ```bash
-npx whobrokemyai diagnose
+# Linux x86_64 (swap in darwin-arm64, darwin-amd64, linux-arm64 or windows-amd64.zip)
+curl -sL https://github.com/iliyaghobady403-ops/whobrokemyai/releases/download/v1.0.0/whobrokemyai-1.0.0-linux-amd64.tar.gz | tar xz
+sudo install whobrokemyai /usr/local/bin/   # or move it anywhere on your PATH
 ```
 
-The npm package shells out to a downloaded Go binary (or `go run` as fallback).
-It does not reimplement the scanner in JavaScript.
+> `npx whobrokemyai` does not work yet: the package is not published on npm.
 
 ## Quick start (free, local, no API keys)
 
 ```bash
-# 1. See what is wrong with your Claude Code install
+# 1. Scan your install. Auto-detects Claude Code (~/.claude) or, if that is
+#    missing, Codex CLI (~/.codex). Force one with --agent claude|codex.
 whobrokemyai diagnose
+whobrokemyai diagnose --agent codex
 
 # 2. Save a known-good snapshot (do this on a good day)
 whobrokemyai baseline save
@@ -122,6 +125,23 @@ claude -p "Add a unit test for Foo" --output-format json | \
 ```bash
 whobrokemyai bisect --live --check ./scripts/repro.sh --auto-disable
 ```
+
+## Codex CLI support
+
+`whobrokemyai diagnose --agent codex` (or auto-detection when there is no
+`~/.claude`) reads:
+
+| What | Where |
+|---|---|
+| User skills | `~/.codex/skills/*/SKILL.md` |
+| Bundled system skills | `~/.codex/skills/.system/*/SKILL.md` |
+| Plugin skills | `~/.codex/plugins/cache/<marketplace>/<plugin>/<newest version>/skills/*/SKILL.md` |
+| Cross-agent skills | `~/.agents/skills/*/SKILL.md` |
+| Project skills | `<repo>/.codex/skills`, `<repo>/.agents/skills` |
+| Instructions | `~/.codex/AGENTS.md`, `<repo>/AGENTS.md`, `AGENTS.override.md` |
+| Settings | `~/.codex/config.toml` |
+
+Codex baselines are stored separately in `baseline-codex.json`.
 
 ## What it reads (Claude Code)
 
