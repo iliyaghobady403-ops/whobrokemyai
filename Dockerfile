@@ -4,7 +4,7 @@ WORKDIR /src
 COPY go.mod ./
 COPY cmd ./cmd
 COPY internal ./internal
-RUN CGO_ENABLED=0 go build -ldflags="-s -w -X github.com/iliyaghobady403-ops/whobrokemyai/internal/version.Version=1.0.0" \
+RUN CGO_ENABLED=0 go build -ldflags="-s -w -X github.com/iliyaghobady403-ops/whobrokemyai/internal/version.Version=1.0.1" \
     -o /out/whobrokemyai ./cmd/whobrokemyai
 
 FROM alpine:3.20

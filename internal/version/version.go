@@ -3,7 +3,7 @@
 package version
 
 // Version is the semantic version, overridable at build time with -ldflags.
-var Version = "1.0.0"
+var Version = "1.0.1"
 
 // Commit is the short git SHA, injected at release build time.
 var Commit = "dev"

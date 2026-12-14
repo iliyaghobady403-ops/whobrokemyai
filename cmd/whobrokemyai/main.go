@@ -86,7 +86,6 @@ Docs: %s
 `, version.Slogan, version.Creator, version.CreatorURL, version.Repo)
 }
 
-
 // discoverFor picks the agent layout. "auto" uses Claude Code when ~/.claude
 // exists and falls back to Codex CLI when only ~/.codex exists.
 func discoverFor(agent, home, project string) (*claude.Install, error) {

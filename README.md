@@ -56,7 +56,7 @@ docker run --rm -v "$HOME/.claude:/home/diag/.claude:ro" \
 
 ```bash
 # Linux x86_64 (swap in darwin-arm64, darwin-amd64, linux-arm64 or windows-amd64.zip)
-curl -sL https://github.com/iliyaghobady403-ops/whobrokemyai/releases/download/v1.0.0/whobrokemyai-1.0.0-linux-amd64.tar.gz | tar xz
+curl -sL https://github.com/iliyaghobady403-ops/whobrokemyai/releases/download/v1.0.1/whobrokemyai-1.0.1-linux-amd64.tar.gz | tar xz
 sudo install whobrokemyai /usr/local/bin/   # or move it anywhere on your PATH
 ```
 
@@ -83,7 +83,7 @@ whobrokemyai diagnose --html -o report.html
 ### Sample terminal output
 
 ```
-WhoBrokeMyAI  v1.0.0  ·  Your AI got dumber. Find out why.
+WhoBrokeMyAI  v1.0.1  ·  Your AI got dumber. Find out why.
 created by @qyyur (https://t.me/qyyur)
 ────────────────────────────────────────────────────────────────────────
 Summary

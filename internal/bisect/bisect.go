@@ -42,12 +42,12 @@ type PlanStep struct {
 
 // Result is the outcome of a search.
 type Result struct {
-	MinimalBad   []Suspect
-	Steps        int
-	Plan         []PlanStep
-	Live         bool
-	Notes        []string
-	SuccessRate  *SuccessRates // only when live re-test completed both sides
+	MinimalBad  []Suspect
+	Steps       int
+	Plan        []PlanStep
+	Live        bool
+	Notes       []string
+	SuccessRate *SuccessRates // only when live re-test completed both sides
 }
 
 // SuccessRates holds before/after percentages from an opt-in live re-test.

@@ -134,7 +134,7 @@ func Discover(opt Options) (*Install, error) {
 
 func findProjectDir(start string) string {
 	dir := start
-	for i := 0; i < 40 && dir != "" ; i++ {
+	for i := 0; i < 40 && dir != ""; i++ {
 		cand := filepath.Join(dir, ".claude")
 		if st, err := os.Stat(cand); err == nil && st.IsDir() {
 			return cand

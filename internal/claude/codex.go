@@ -4,9 +4,12 @@
 package claude
 
 import (
+	"bufio"
 	"os"
 	"path/filepath"
+	"regexp"
 	"sort"
+	"strings"
 
 	"github.com/iliyaghobady403-ops/whobrokemyai/internal/diag"
 )
@@ -48,7 +51,8 @@ func DiscoverCodex(opt Options) (*Install, error) {
 		for _, s := range readSkillsDir(filepath.Join(skills, ".system"), diag.ScopePlugin, "codex-system") {
 			in.Skills = append(in.Skills, s)
 		}
-		in.Skills = append(in.Skills, readCodexPluginSkills(filepath.Join(in.UserDir, "plugins", "cache"))...)
+		enabled := codexEnabledPlugins(filepath.Join(in.UserDir, "config.toml"))
+		in.Skills = append(in.Skills, readCodexPluginSkills(filepath.Join(in.UserDir, "plugins", "cache"), enabled)...)
 	}
 	if home != "" {
 		agents := filepath.Join(home, ".agents", "skills")
@@ -86,9 +90,52 @@ func DiscoverCodex(opt Options) (*Install, error) {
 	return in, nil
 }
 
+var codexPluginHeader = regexp.MustCompile(`^\[plugins\."([^"]+)"\]\s*(#.*)?$`)
+var codexEnabledLine = regexp.MustCompile(`^enabled\s*=\s*(true|false)\s*(#.*)?$`)
+
+// codexEnabledPlugins reads the [plugins."<plugin>@<marketplace>"] tables in
+// config.toml and returns plugin id -> enabled. A nil map means the config has
+// no plugin tables at all, in which case every cached plugin is considered.
+// Codex only loads plugins enabled there, so cached copies from other
+// marketplaces must not be reported as duplicates or overlaps.
+func codexEnabledPlugins(configPath string) map[string]bool {
+	f, err := os.Open(configPath)
+	if err != nil {
+		return nil
+	}
+	defer f.Close()
+	var out map[string]bool
+	current := ""
+	sc := bufio.NewScanner(f)
+	sc.Buffer(make([]byte, 0, 64*1024), 4*1024*1024)
+	for sc.Scan() {
+		line := strings.TrimSpace(sc.Text())
+		if strings.HasPrefix(line, "[") {
+			current = ""
+			if m := codexPluginHeader.FindStringSubmatch(line); m != nil {
+				current = m[1]
+				if out == nil {
+					out = map[string]bool{}
+				}
+				if _, ok := out[current]; !ok {
+					out[current] = false
+				}
+			}
+			continue
+		}
+		if current != "" {
+			if m := codexEnabledLine.FindStringSubmatch(line); m != nil {
+				out[current] = m[1] == "true"
+			}
+		}
+	}
+	return out
+}
+
 // readCodexPluginSkills reads plugins/cache/<marketplace>/<plugin>/<version>/skills/*/SKILL.md.
 // When a plugin has several cached versions, only the newest (by mtime) is read.
-func readCodexPluginSkills(cache string) []diag.Skill {
+// When enabled is non-nil, only plugins enabled in config.toml are read.
+func readCodexPluginSkills(cache string, enabled map[string]bool) []diag.Skill {
 	var out []diag.Skill
 	markets, err := os.ReadDir(cache)
 	if err != nil {
@@ -104,6 +151,9 @@ func readCodexPluginSkills(cache string) []diag.Skill {
 		}
 		for _, p := range plugins {
 			if !p.IsDir() {
+				continue
+			}
+			if enabled != nil && !enabled[p.Name()+"@"+m.Name()] {
 				continue
 			}
 			pdir := filepath.Join(cache, m.Name(), p.Name())

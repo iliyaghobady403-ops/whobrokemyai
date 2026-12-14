@@ -121,6 +121,6 @@ func TestRenameDisabler(t *testing.T) {
 }
 
 // tiny helpers to avoid importing os in every assert
-func mkdirAll(p string) error { return _mkdir(p) }
+func mkdirAll(p string) error     { return _mkdir(p) }
 func writeFile(p, c string) error { return _write(p, c) }
-func fileExists(p string) bool { return _exists(p) }
+func fileExists(p string) bool    { return _exists(p) }

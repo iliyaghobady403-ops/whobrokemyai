@@ -1,6 +1,6 @@
 {
   "name": "whobrokemyai",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Your AI got dumber. Find out why. Diagnose Claude Code skill/plugin conflicts and bisect the minimal bad combo. Created by @qyyur.",
   "bin": {
     "whobrokemyai": "bin/whobrokemyai.js"
@@ -26,6 +26,6 @@
     "whobrokemyai"
   ],
   "engines": {
-    "node": ">=18"
+    "node": ">=20"
   }
 }

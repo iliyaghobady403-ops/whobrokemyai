@@ -82,12 +82,12 @@ func renderFinding(f diag.Finding) string {
 }
 
 // Design decisions (anti-ai-look):
-// - Palette from a paper-on-desk diagnostic tool: warm off-white, ink black,
-//   a single vermillion accent for high severity. No purple gradients.
-// - Type: IBM Plex Sans for UI + Source Serif 4 for the title — a tool face
-//   with a readable display, not Inter-everywhere.
-// - Layout: left-aligned single column, table for metrics, stacked findings.
-//   No hero with three feature cards.
+//   - Palette from a paper-on-desk diagnostic tool: warm off-white, ink black,
+//     a single vermillion accent for high severity. No purple gradients.
+//   - Type: IBM Plex Sans for UI + Source Serif 4 for the title — a tool face
+//     with a readable display, not Inter-everywhere.
+//   - Layout: left-aligned single column, table for metrics, stacked findings.
+//     No hero with three feature cards.
 const htmlTmpl = `<!DOCTYPE html>
 <html lang="en">
 <head>

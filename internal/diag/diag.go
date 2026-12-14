@@ -48,14 +48,14 @@ const (
 
 // Skill is one discovered SKILL.md, always-loaded by its name + description.
 type Skill struct {
-	Name        string   `json:"name"`
-	Description string   `json:"description"`
-	Scope       Scope    `json:"scope"`
-	Plugin      string   `json:"plugin,omitempty"`
-	Path        string   `json:"path"`
-	DescChars   int      `json:"desc_chars"`
-	BodyChars   int      `json:"body_chars"`
-	Triggers    []string `json:"triggers"`
+	Name        string    `json:"name"`
+	Description string    `json:"description"`
+	Scope       Scope     `json:"scope"`
+	Plugin      string    `json:"plugin,omitempty"`
+	Path        string    `json:"path"`
+	DescChars   int       `json:"desc_chars"`
+	BodyChars   int       `json:"body_chars"`
+	Triggers    []string  `json:"triggers"`
 	ModTime     time.Time `json:"mod_time"`
 }
 

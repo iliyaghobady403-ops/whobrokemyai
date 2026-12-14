@@ -18,7 +18,7 @@ import (
 type Baseline struct {
 	SavedAt    time.Time         `json:"saved_at"`
 	SkillNames []string          `json:"skill_names"`
-	SkillHash  map[string]string `json:"skill_hash"` // name -> sha256 of SKILL.md
+	SkillHash  map[string]string `json:"skill_hash"`  // name -> sha256 of SKILL.md
 	MemoryHash map[string]string `json:"memory_hash"` // basename -> sha256
 	SettingsH  map[string]string `json:"settings_hash"`
 }

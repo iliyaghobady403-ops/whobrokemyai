@@ -1,4 +1,4 @@
-VERSION ?= 1.0.0
+VERSION ?= 1.0.1
 LDFLAGS = -s -w -X github.com/iliyaghobady403-ops/whobrokemyai/internal/version.Version=$(VERSION)
 
 .PHONY: test build install smoke

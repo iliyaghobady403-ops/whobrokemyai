@@ -1,0 +1,48 @@
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: stable
+      - run: go test ./...
+      - name: Check tag matches internal/version
+        run: grep -q "Version = \"${GITHUB_REF_NAME#v}\"" internal/version/version.go
+      - name: Cross-compile
+        run: |
+          VER="${GITHUB_REF_NAME#v}"
+          mkdir -p dist
+          for pair in "linux amd64" "linux arm64" "darwin amd64" "darwin arm64" "windows amd64"; do
+            set -- $pair
+            NAME="whobrokemyai-${VER}-$1-$2"
+            EXT=""
+            if [ "$1" = windows ]; then EXT=.exe; fi
+            mkdir -p "build/$NAME"
+            CGO_ENABLED=0 GOOS=$1 GOARCH=$2 go build -trimpath \
+              -ldflags="-s -w -X github.com/iliyaghobady403-ops/whobrokemyai/internal/version.Version=$VER" \
+              -o "build/$NAME/whobrokemyai${EXT}" ./cmd/whobrokemyai
+            if [ "$1" = windows ]; then
+              (cd "build/$NAME" && zip -q "../../dist/$NAME.zip" "whobrokemyai.exe")
+            else
+              tar -C "build/$NAME" -czf "dist/$NAME.tar.gz" whobrokemyai
+            fi
+          done
+          (cd dist && sha256sum * > SHA256SUMS)
+          ls -la dist/
+      - name: Smoke test the linux archive
+        run: |
+          mkdir -p /tmp/smoke && tar -C /tmp/smoke -xzf dist/whobrokemyai-${GITHUB_REF_NAME#v}-linux-amd64.tar.gz
+          /tmp/smoke/whobrokemyai version | grep -q "${GITHUB_REF_NAME#v}"
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          awk '/^## /{n++} n==1' CHANGELOG.md > notes.md
+          gh release create "${GITHUB_REF_NAME}" dist/* --title "WhoBrokeMyAI ${GITHUB_REF_NAME}" --notes-file notes.md

@@ -1,7 +1,13 @@
 # Changelog
 
-## Unreleased
+## 1.0.1 — 2026-12-15
 
+- Codex: only plugins enabled in ~/.codex/config.toml ([plugins."name@marketplace"]
+  enabled = true) are scanned. Cached copies of the same plugin from other
+  marketplaces were reported as duplicate / overlapping skills.
+- Release archives now contain a binary named whobrokemyai (and
+  whobrokemyai.exe), so the README install commands work as written, plus a
+  SHA256SUMS file. Releases are built from tags by .github/workflows/release.yml.
 - Codex CLI support: --agent codex, or auto-detected when ~/.claude is absent.
 - When no agent configuration is found, diagnose now says so instead of
   reporting "Config looks clean".
