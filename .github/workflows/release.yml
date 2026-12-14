@@ -26,7 +26,7 @@ jobs:
             if [ "$1" = windows ]; then EXT=.exe; fi
             mkdir -p "build/$NAME"
             CGO_ENABLED=0 GOOS=$1 GOARCH=$2 go build -trimpath \
-              -ldflags="-s -w -X github.com/iliyaghobady403-ops/whobrokemyai/internal/version.Version=$VER" \
+              -ldflags="-s -w -X github.com/iliyaghobady403-ops/whobrokemyai/internal/version.Version=$VER -X github.com/iliyaghobady403-ops/whobrokemyai/internal/version.Commit=${GITHUB_SHA::7}" \
               -o "build/$NAME/whobrokemyai${EXT}" ./cmd/whobrokemyai
             if [ "$1" = windows ]; then
               (cd "build/$NAME" && zip -q "../../dist/$NAME.zip" "whobrokemyai.exe")
